@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chemistry Formula Game</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .container {
+            max-width: 600px;
+        }
+        .correct {
+            color: #10B981; /* Green-500 */
+        }
+        .incorrect {
+            color: #EF4444; /* Red-500 */
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <div id="game-container" class="container bg-white rounded-xl shadow-lg p-8 space-y-6">
+
+        <!-- Title and Introduction -->
+        <div class="text-center">
+            <h1 class="text-3xl sm:text-4xl font-bold text-gray-800">Chemistry Formula Quiz 🧪</h1>
+            <p class="text-gray-600 mt-2">Match the chemical name to its correct formula.</p>
+        </div>
+
+        <!-- Question and Answer Section -->
+        <div id="quiz-section" class="space-y-4">
+            <p id="question-text" class="text-xl sm:text-2xl font-semibold text-center text-gray-700"></p>
+            <input type="text" id="user-input" placeholder="Type the formula here (e.g., H2O)" class="w-full p-3 sm:p-4 rounded-lg border-2 border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200">
+            <div id="feedback-message" class="text-center font-medium"></div>
+            <button id="submit-button" class="w-full bg-blue-600 text-white font-bold py-3 sm:py-4 rounded-lg shadow-md hover:bg-blue-700 transition duration-300 ease-in-out transform hover:scale-105 active:scale-95">
+                Submit Answer
+            </button>
+        </div>
+
+        <!-- Score and Game Over Section -->
+        <div id="score-section" class="text-center">
+            <p id="score-text" class="text-lg font-semibold text-gray-700"></p>
+            <button id="restart-button" class="hidden mt-4 bg-green-600 text-white font-bold py-3 sm:py-4 px-8 rounded-lg shadow-md hover:bg-green-700 transition duration-300 ease-in-out transform hover:scale-105 active:scale-95">
+                Play Again
+            </button>
+        </div>
+        
+    </div>
+
+    <script>
+        // Data for the quiz
+        const quizData = [
+            { name: "Water", formula: "H2O" },
+            { name: "Salt", formula: "NaCl" },
+            { name: "Methane", formula: "CH4" },
+            { name: "Ammonia", formula: "NH3" },
+            { name: "Sulfuric Acid", formula: "H2SO4" },
+            { name: "Carbon Dioxide", formula: "CO2" },
+            { name: "Glucose", formula: "C6H12O6" },
+            { name: "Hydrogen Peroxide", formula: "H2O2" },
+            { name: "Ethanol", formula: "C2H5OH" },
+            { name: "Calcium Carbonate", formula: "CaCO3" }
+        ];
+
+        // Global variables for game state
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let shuffledQuizData = [];
+        const TOTAL_QUESTIONS = 5;
+
+        // Get DOM elements
+        const questionText = document.getElementById('question-text');
+        const userInput = document.getElementById('user-input');
+        const submitButton = document.getElementById('submit-button');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const scoreText = document.getElementById('score-text');
+        const restartButton = document.getElementById('restart-button');
+        const quizSection = document.getElementById('quiz-section');
+
+        /**
+         * Initializes the game by shuffling questions and starting the quiz.
+         */
+        function startGame() {
+            // Reset game state
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            // Randomly select 5 unique questions
+            shuffledQuizData = quizData.sort(() => 0.5 - Math.random()).slice(0, TOTAL_QUESTIONS);
+            
+            // Show quiz elements and hide restart button
+            quizSection.classList.remove('hidden');
+            restartButton.classList.add('hidden');
+            scoreText.textContent = '';
+            
+            // Display the first question
+            displayQuestion();
+        }
+
+        /**
+         * Displays the current question on the screen.
+         */
+        function displayQuestion() {
+            if (currentQuestionIndex < shuffledQuizData.length) {
+                const currentQuestion = shuffledQuizData[currentQuestionIndex];
+                questionText.textContent = `What is the formula for ${currentQuestion.name}?`;
+                userInput.value = ''; // Clear input field
+                userInput.focus(); // Set focus to the input
+                feedbackMessage.textContent = ''; // Clear feedback message
+            } else {
+                endGame();
+            }
+        }
+
+        /**
+         * Checks the user's answer and provides feedback.
+         */
+        function checkAnswer() {
+            const currentQuestion = shuffledQuizData[currentQuestionIndex];
+            const userAnswer = userInput.value.trim().replace(/\s/g, '').toLowerCase();
+            const correctAnswer = currentQuestion.formula.toLowerCase();
+
+            if (userAnswer === correctAnswer) {
+                feedbackMessage.textContent = "That's correct! ✅";
+                feedbackMessage.className = 'text-center font-medium correct';
+                score++;
+            } else {
+                feedbackMessage.textContent = `Incorrect. ❌ The correct formula is ${currentQuestion.formula}.`;
+                feedbackMessage.className = 'text-center font-medium incorrect';
+            }
+            
+            // Disable button briefly to prevent multiple submissions
+            submitButton.disabled = true;
+            setTimeout(() => {
+                currentQuestionIndex++;
+                displayQuestion();
+                submitButton.disabled = false;
+            }, 1500); // 1.5 second delay before moving to the next question
+        }
+
+        /**
+         * Ends the game and displays the final score.
+         */
+        function endGame() {
+            quizSection.classList.add('hidden');
+            restartButton.classList.remove('hidden');
+            scoreText.textContent = `Game Over! You scored ${score} out of ${TOTAL_QUESTIONS}.`;
+            scoreText.className = 'text-lg font-bold text-gray-800';
+        }
+
+        // Event listeners
+        submitButton.addEventListener('click', checkAnswer);
+        restartButton.addEventListener('click', startGame);
+        userInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // Start the game on page load
+        startGame();
+
+    </script>
+</body>
+</html>
+
+      
